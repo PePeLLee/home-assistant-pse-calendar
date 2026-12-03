@@ -20,8 +20,8 @@ async def async_setup_entry(hass: HomeAssistant, config_entry, async_add_entitie
     """Konfiguracja za pomcą przepływu konfiguracji."""
     
     """This one is in use"""
-    async_add_entities([PSECalendar(2, "PSE Oszczedzanie"),
-                        PSECalendar(0, "PSE Uzywanie")])
+    async_add_entities([PSECalendar((2, 3), "PSE Oszczedzanie"),
+                        PSECalendar((0,), "PSE Uzywanie")])
 
 
 class PSECalendar(CalendarEntity):
@@ -40,7 +40,7 @@ class PSECalendar(CalendarEntity):
         )
         self._attr_unique_id = name.replace(" ", "_")
         self._attr_name = name
-        self.searchKey = search
+        self.searchKeys = (search,) if isinstance(search, int) else tuple(search)
 
 
     async def async_get_events(
@@ -90,7 +90,7 @@ class PSECalendar(CalendarEntity):
         event_start = None
         tz = ZoneInfo(self.hass.config.time_zone)
         for i in json["value"]:
-            if self.searchKey == i['usage_fcst'] :
+            if i['usage_fcst'] in self.searchKeys:
                 if event_start is None:
                     event_start = datetime.strptime(i['dtime'],"%Y-%m-%d %H:%M").replace(tzinfo=tz)
             else:
